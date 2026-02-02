@@ -589,12 +589,12 @@ export function useRecipes() {
   const addRecipe = React.useCallback(
     (recipe) => {
       const newRecipe = {
-        id: uid(),
         ...recipe,
+        id: recipe.id || uid(),
         createdAt: new Date().toISOString(),
         isTemplate: false,
       };
-      setRecipes((prev) => [newRecipe, ...prev]);
+      setRecipes((prev) => [...prev, newRecipe]);
       return newRecipe;
     },
     [setRecipes],

@@ -5,8 +5,12 @@ import RecipeCard from "../components/RecipeCard.jsx";
 import RecipeStepTracker from "../components/RecipeStepTracker.jsx";
 import { useRecipes } from "../hooks/useRecipes.js";
 
-export default function Recipes() {
+export default function Recipes({ recipesHook }) {
   const navigate = useNavigate();
+
+  // Use the hook passed from App.jsx or create a new instance as fallback
+  const hookToUse = recipesHook || useRecipes();
+
   const {
     templates,
     customRecipes,
@@ -18,7 +22,7 @@ export default function Recipes() {
     completeRecipe,
     deleteInstance,
     deleteRecipe,
-  } = useRecipes();
+  } = hookToUse;
 
   const [view, setView] = React.useState("active"); // active, templates, completed
 
@@ -40,44 +44,60 @@ export default function Recipes() {
     <div className="grid">
       {/* Header with view toggle */}
       <Card title="Recipe Tracker">
-        <div className="row" style={{ gap: 8 }}>
+        <div
+          style={{
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "center",
+            gap: 8,
+          }}
+        >
+          <div className="row" style={{ gap: 8, flex: 1 }}>
+            <button
+              className="btn"
+              style={{
+                background:
+                  view === "active" ? "rgb(59, 130, 246)" : "transparent",
+                color: view === "active" ? "white" : "inherit",
+                border:
+                  view === "active" ? "none" : "1px solid rgba(0,0,0,0.2)",
+              }}
+              onClick={() => setView("active")}
+            >
+              In Progress ({inProgress.length})
+            </button>
+            <button
+              className="btn"
+              style={{
+                background:
+                  view === "templates" ? "rgb(59, 130, 246)" : "transparent",
+                color: view === "templates" ? "white" : "inherit",
+                border:
+                  view === "templates" ? "none" : "1px solid rgba(0,0,0,0.2)",
+              }}
+              onClick={() => setView("templates")}
+            >
+              Recipe Library ({templates.length + customRecipes.length})
+            </button>
+            <button
+              className="btn"
+              style={{
+                background:
+                  view === "completed" ? "rgb(59, 130, 246)" : "transparent",
+                color: view === "completed" ? "white" : "inherit",
+                border:
+                  view === "completed" ? "none" : "1px solid rgba(0,0,0,0.2)",
+              }}
+              onClick={() => setView("completed")}
+            >
+              Completed ({completed.length})
+            </button>
+          </div>
           <button
-            className="btn"
-            style={{
-              background:
-                view === "active" ? "rgb(59, 130, 246)" : "transparent",
-              color: view === "active" ? "white" : "inherit",
-              border: view === "active" ? "none" : "1px solid rgba(0,0,0,0.2)",
-            }}
-            onClick={() => setView("active")}
+            className="btn primary"
+            onClick={() => navigate("/recipes/add")}
           >
-            In Progress ({inProgress.length})
-          </button>
-          <button
-            className="btn"
-            style={{
-              background:
-                view === "templates" ? "rgb(59, 130, 246)" : "transparent",
-              color: view === "templates" ? "white" : "inherit",
-              border:
-                view === "templates" ? "none" : "1px solid rgba(0,0,0,0.2)",
-            }}
-            onClick={() => setView("templates")}
-          >
-            Recipe Library ({templates.length + customRecipes.length})
-          </button>
-          <button
-            className="btn"
-            style={{
-              background:
-                view === "completed" ? "rgb(59, 130, 246)" : "transparent",
-              color: view === "completed" ? "white" : "inherit",
-              border:
-                view === "completed" ? "none" : "1px solid rgba(0,0,0,0.2)",
-            }}
-            onClick={() => setView("completed")}
-          >
-            Completed ({completed.length})
+            + Add Recipe
           </button>
         </div>
       </Card>
@@ -123,30 +143,15 @@ export default function Recipes() {
       {/* Recipe templates library */}
       {view === "templates" && (
         <>
-          <div
-            style={{
-              marginBottom: 16,
-              display: "flex",
-              justifyContent: "space-between",
-              alignItems: "flex-start",
-            }}
-          >
-            <div>
-              <h3 style={{ margin: 0, marginBottom: 8 }}>Built-in Recipes</h3>
-              <p
-                className="small"
-                style={{ margin: 0, color: "rgba(0,0,0,0.6)" }}
-              >
-                Proven recipes to get started. Click "Start Recipe" to begin
-                tracking.
-              </p>
-            </div>
-            <button
-              className="btn primary"
-              onClick={() => navigate("/recipes/add")}
+          <div style={{ marginBottom: 16 }}>
+            <h3 style={{ margin: 0, marginBottom: 8 }}>Built-in Recipes</h3>
+            <p
+              className="small"
+              style={{ margin: 0, color: "rgba(0,0,0,0.6)" }}
             >
-              + Add Recipe
-            </button>
+              Proven recipes to get started. Click "Start Recipe" to begin
+              tracking.
+            </p>
           </div>
 
           <div className="grid grid-2">

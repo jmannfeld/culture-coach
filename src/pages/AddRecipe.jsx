@@ -29,18 +29,45 @@ export default function AddRecipe({ recipes, onAddRecipe }) {
     setError("");
 
     try {
-      // Note: Direct fetch will fail due to CORS. Options:
-      // 1. Use a CORS proxy like https://corsproxy.io/?url=
-      // 2. Build a backend endpoint
-      // 3. Manual entry (current fallback)
+      const response = await fetch("/.netlify/functions/fetch-recipe", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ url: url.trim() }),
+      });
 
-      // For now, show error and suggest manual entry
-      setError(
-        "Automatic URL fetching requires a backend service due to CORS restrictions. Please use manual entry below.",
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.error || "Failed to fetch recipe");
+      }
+
+      const recipeData = await response.json();
+
+      // Pre-fill the form with fetched data
+      setName(recipeData.name || "");
+      setDescription(recipeData.description || "");
+      setTotalTime(recipeData.totalTime || "");
+      setYieldAmount(recipeData.yield || "");
+      setIngredients(
+        Array.isArray(recipeData.ingredients)
+          ? recipeData.ingredients.join("\n")
+          : "",
       );
+      setSteps(
+        Array.isArray(recipeData.instructions)
+          ? recipeData.instructions.join("\n")
+          : "",
+      );
+
       setManualMode(true);
+      setError("");
     } catch (err) {
-      setError("Failed to fetch recipe: " + err.message);
+      setError(
+        "Failed to fetch recipe: " +
+          err.message +
+          ". Please use manual entry below.",
+      );
       setManualMode(true);
     } finally {
       setLoading(false);
@@ -284,8 +311,8 @@ export default function AddRecipe({ recipes, onAddRecipe }) {
 
       {manualMode && (
         <div style={{ marginTop: 16, fontSize: 13, color: "#6b7280" }}>
-          <strong>Tip:</strong> You can paste recipe content directly from
-          websites. Future versions may support automatic URL parsing.
+          <strong>Tip:</strong> Recipe data has been pre-filled from the URL (if
+          found). Review and edit as needed before saving.
         </div>
       )}
     </div>

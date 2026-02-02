@@ -15,7 +15,10 @@ export default function App() {
     <Routes>
       <Route element={<Layout />}>
         <Route path="/" element={<Dashboard />} />
-        <Route path="/recipes" element={<Recipes />} />
+        <Route
+          path="/recipes"
+          element={<Recipes recipesHook={recipesHook} />}
+        />
         <Route
           path="/recipes/add"
           element={
